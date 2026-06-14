@@ -3,33 +3,115 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Weather Checker</title>
+  <meta name="description" content="A dynamic, animated weather app with forecasts, geolocation, air quality and more.">
+  <title>SkyCast · Weather Checker</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌤️</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="theme-toggle" id="themeToggle" onclick="toggleTheme()">
-    <span id="themeIcon">🌙</span>
-  </div>
-  <div class="welcome-text">
-    Welcome to Mahbub's Page
-  </div>
-  <div class="container" id="container">
-    <h1>🌤️ Weather Checker</h1>
-    <p>Enter a city or region to check the current weather conditions.</p>
-    <div class="input-container">
-      <input type="text" id="location" placeholder="Enter location here" />
-      <button id="checkWeather">Go</button>
+  <!-- Animated weather background layers -->
+  <div class="bg-layer" id="bgLayer"></div>
+  <div class="weather-fx" id="weatherFx"></div>
+
+  <!-- Top controls -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-logo">🌤️</span>
+      <span class="brand-name">SkyCast</span>
     </div>
-    <div id="result" class="result hidden">
-      <h2 id="locationName"></h2>
-      <p><strong>Condition:</strong> <span id="condition"></span></p>
-      <p><strong>Temperature:</strong> <span id="temperature"></span>°C</p>
-      <p><strong>Humidity:</strong> <span id="humidity"></span>%</p>
-      <p><strong>Wind Speed:</strong> <span id="wind"></span> km/h</p>
-      <p><strong>Air Quality:</strong> <span id="airQuality"></span></p>
+    <div class="controls">
+      <button class="ctrl-btn" id="unitToggle" title="Toggle °C / °F" aria-label="Toggle temperature unit">°C</button>
+      <button class="ctrl-btn" id="geoBtn" title="Use my location" aria-label="Use my location">📍</button>
+      <button class="ctrl-btn" id="themeToggle" title="Toggle theme" aria-label="Toggle theme"><span id="themeIcon">🌙</span></button>
     </div>
-    <p id="errorMessage" class="error hidden"></p>
-  </div>
+  </header>
+
+  <main class="stage">
+    <div class="welcome-text" id="welcomeText">Welcome to Mahbub's Page</div>
+
+    <section class="container" id="container">
+      <h1 class="title">🌤️ Weather Checker</h1>
+      <p class="subtitle">Search any city to see live conditions, a 3‑day forecast, air quality and more.</p>
+
+      <div class="input-container">
+        <div class="search-wrap">
+          <input type="text" id="location" placeholder="Enter a city, e.g. London" autocomplete="off" />
+          <div class="suggestions hidden" id="suggestions"></div>
+        </div>
+        <button id="checkWeather"><span class="btn-text">Go</span><span class="btn-spinner hidden"></span></button>
+      </div>
+
+      <!-- Quick chips for recent / popular searches -->
+      <div class="chips" id="chips"></div>
+
+      <p id="errorMessage" class="error hidden"></p>
+
+      <!-- Current weather result -->
+      <div id="result" class="result hidden">
+        <div class="result-head">
+          <div>
+            <h2 id="locationName"></h2>
+            <p class="localtime" id="localTime"></p>
+          </div>
+          <div class="current-icon">
+            <img id="conditionIcon" alt="weather icon" />
+          </div>
+        </div>
+
+        <div class="temp-block">
+          <span class="big-temp" id="temperature">--</span>
+          <span class="temp-unit" id="tempUnit">°C</span>
+          <span class="feels" id="feelsLike"></span>
+        </div>
+        <p class="condition-text" id="condition"></p>
+
+        <div class="stats-grid">
+          <div class="stat-card"><span class="stat-ico">💧</span><span class="stat-val" id="humidity">--</span><span class="stat-label">Humidity</span></div>
+          <div class="stat-card"><span class="stat-ico">🌬️</span><span class="stat-val" id="wind">--</span><span class="stat-label">Wind (km/h)</span></div>
+          <div class="stat-card"><span class="stat-ico">🧭</span><span class="stat-val" id="windDir">--</span><span class="stat-label">Direction</span></div>
+          <div class="stat-card"><span class="stat-ico">🌡️</span><span class="stat-val" id="pressure">--</span><span class="stat-label">Pressure (mb)</span></div>
+          <div class="stat-card"><span class="stat-ico">☀️</span><span class="stat-val" id="uv">--</span><span class="stat-label">UV Index</span></div>
+          <div class="stat-card"><span class="stat-ico">👁️</span><span class="stat-val" id="visibility">--</span><span class="stat-label">Visibility (km)</span></div>
+        </div>
+
+        <!-- Air quality -->
+        <div class="aqi-block">
+          <div class="aqi-head">
+            <span>Air Quality</span>
+            <span class="aqi-badge" id="aqiBadge">--</span>
+          </div>
+          <div class="aqi-bar"><div class="aqi-fill" id="aqiFill"></div></div>
+          <p class="aqi-detail" id="aqiDetail"></p>
+        </div>
+
+        <!-- Sun & Moon -->
+        <div class="astro-block">
+          <div class="astro-item"><span>🌅</span><span class="astro-label">Sunrise</span><span id="sunrise">--</span></div>
+          <div class="astro-item"><span>🌇</span><span class="astro-label">Sunset</span><span id="sunset">--</span></div>
+          <div class="astro-item"><span id="moonIcon">🌙</span><span class="astro-label">Moon</span><span id="moonPhase">--</span></div>
+        </div>
+
+        <!-- Hourly forecast -->
+        <div class="forecast-section">
+          <h3>⏰ Next 24 Hours</h3>
+          <div class="hourly-scroll" id="hourly"></div>
+        </div>
+
+        <!-- 3-day forecast -->
+        <div class="forecast-section">
+          <h3>📅 3‑Day Forecast</h3>
+          <div class="daily-grid" id="daily"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <span>Built with ♥ by Mahbub · Powered by WeatherAPI.com</span>
+    </footer>
+  </main>
 
   <script src="script.js"></script>
 </body>
